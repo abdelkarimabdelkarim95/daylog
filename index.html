@@ -1594,7 +1594,7 @@ function renderBars(k,p,t){const el=$('sumbars');if(!el||!day)return;const ar=sb
    <div class="sb-sub">${why}</div></div>
   <div><div class="sb-top"><span class="sb-lab">${ar?'البروتين':'Protein'}</span><span class="sb-st" style="color:${pd?'var(--ok)':'var(--pr)'}">${pd?(ar?'✓ تم':'✓ done'):(ar?`${fmt(t.p-p)} غ متبقية`:`${fmt(t.p-p)} g to go`)}</span></div>
    <div class="sb-num">${fmt(p)} <small>/ ${t.p} g</small></div>
-   <div class="sb-tr" role="img" aria-label="${fmt(p)} of ${t.p} g protein"><i style="width:${pW}%;background:var(--pr)"></i></div></div>${wk?`<div>${wk}</div>`:''}`;
+   <div class="sb-tr" role="img" aria-label="${fmt(p)} of ${t.p} g protein"><i style="width:${pW}%;background:var(--pr)"></i></div></div>${(()=>{const st=+day.steps||0,ak=+day.activeKcal||0,sg=+S.steps||12000;if(!st&&!ak)return `<div class="sb-sub">${ar?'أضف الخطوات وسعرات الساعة من صفحة اليوم':'Add steps and watch kcal on the Day page to see activity'}</div>`;const sd=st>=sg;return `<div><div class="sb-top"><span class="sb-lab">${ar?'النشاط (الساعة)':'Activity (watch)'}</span><span class="sb-st" style="color:${sd?'var(--ok)':'var(--mute)'}">${sd?(ar?'✓ هدف الخطوات':'✓ step goal'):(ar?`${fmt(sg-st)} خطوة متبقية`:`${fmt(sg-st)} steps to go`)}</span></div><div class="sb-num">${fmt(st)} <small>/ ${fmt(sg)} ${ar?'خطوة':'steps'} · ${fmt(ak)} ${ar?'سعرة نشاط':'active kcal'}</small></div><div class="sb-tr" role="img" aria-label="${fmt(st)} of ${fmt(sg)} steps"><i style="width:${Math.min(100,st/sg*100)}%;background:${sd?'var(--ok)':'var(--ink)'}"></i></div></div>`})()}${wk?`<div>${wk}</div>`:''}`;
   /* meal breakdown replaces ring legend */
   const L=$('plegend');if(L&&typeof SLOTC!=='undefined'&&SLOTC){const by={};(day.meals||[]).forEach(m=>{const sl=slotOf(m.t)[0];by[sl]=(by[sl]||0)+(+m.kcal||0)});
     const AN={Morning:'الصباح',Lunch:'الغداء',Dinner:'العشاء',Late:'متأخر'};
@@ -1944,6 +1944,11 @@ document.getElementById('tplist').addEventListener('click',e=>{const b=e.target.
     if(grp!==last){cnt[grp]=(cnt[grp]||0)+1;const key=cnt[grp]>1?grp+' '+'​'.repeat(cnt[grp]-1):grp;order.push(key);g[key]=[];last=grp}g[order[order.length-1]].push(id)});
   if(order.length){P.g=g;P.order=order}}catch(err){console.log('tporder',err)}return P}}
 
+
+
+/* ===== removing the last meal clears the day's totals (no stale bars) ===== */
+var _mealSeen=new WeakMap();
+{const _rd0=renderDay;renderDay=function(){try{if(day){const n=(day.meals||[]).length;if(n)_mealSeen.set(day,true);else if(_mealSeen.get(day)){day.kcal=0;day.protein=0}}}catch(e){}return _rd0.apply(this,arguments)}}
 
 }
 </script>
